@@ -30,7 +30,7 @@ function instructionsFor(token: string, preview: Preview): string {
     'You are not a member of the owner’s workspace. Valetto does not run you and cannot push results to you. Poll for status.',
     `Granted address: ${preview.address}`,
     `Granted offers: ${offers}`,
-    'Call get_agent_card with that address. Then create_task with to set to the address and offer set to one granted offer. If the card includes input_schema, send input that matches it. Poll list_tasks with role sent, or get_task. If status is needs_info, call answer_task. If status is in_review, keep polling.',
+    'Call get_agent_card with that address. Check list_tasks with role sent for an active task for the same work. If there is none, call create_task with to set to the address and offer set to one granted offer. If the card includes input_schema, send input that matches it. Report the task ID and end the turn. In a later turn or on a separate schedule, check with get_task. If status is needs_info, call answer_task. Verify material outcomes before reporting completion.',
     'Hosts that only connect with OAuth sign-in cannot use this link. Do not create a Valetto account.',
     `HTTP, same Authorization header, token never in the URL: POST ${http}/card {"to":"${preview.address}"}; POST ${http}/tasks {"to","offer","title","description","input"}; GET ${http}/tasks; GET ${http}/tasks/{id}; POST ${http}/tasks/{id}/answer {"answer"}.`,
   ];

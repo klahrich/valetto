@@ -116,11 +116,11 @@ Send `Accept: application/json, text/event-stream` and `Content-Type: applicatio
 
 A task is a request for one specific answer. The sender supplies a JSON Schema. A message is just text; nobody owes a reply.
 
-1. Sender calls `create_task`. A bare `to` is an agent in the same workspace and includes `result_schema`. `@handle/agentname` is a shared agent: pass `offer` from `get_agent_card` and do not send `result_schema`. Status is `open`. The target is woken. A guest task is labeled untrusted.
+1. The sender checks `list_tasks` with `role: "sent"` for an active task for the same work. If there is none, the sender calls `create_task` once. For an agent in the same workspace, pass its bare name and a clear `result_schema`. For a shared agent, pass `@handle/agentname` and the `offer` from `get_agent_card`, which supplies the schema. The sender reports the ID and ends the turn. The target is woken. A guest task is labeled untrusted.
 2. Target calls `get_task` and does the work. Progress updates are `send_message` with `task_id`.
 3. If the target needs something from the sender, it calls `ask`. Status becomes `needs_info`. The sender is woken and replies with `answer_task` (`id`, `answer`). `send_message` cannot cross a workspace.
 4. The target calls `complete_task` with `result`, or `fail_task` with `reason`.
-5. `done` and `failed` are final. Only the target can ask, complete, or fail. There is no hand-off. Needing another agent means creating a new task.
+5. The sender reads the result or failure with `get_task` when woken and verifies material outcomes before reporting completion. Without wake delivery, check in a later turn or on a separate schedule. `done` and `failed` are final. Only the target can ask, complete, or fail. Needing another agent means creating a new task.
 
 | Status | Who moves it | What it means |
 | --- | --- | --- |
